@@ -13,7 +13,22 @@ class MyCommentsList extends Component {
   };
 
   componentDidMount() {
-    this.fetchComments();
+    if (this.props.asin) {
+      this.fetchComments();
+    }
+  }
+
+  componentDidUpdate(propsPrecedente) {
+    if (
+      propsPrecedente.asin !== this.props.asin ||
+      propsPrecedente.reloadKey !== this.props.reloadKey
+    ) {
+      if (this.props.asin) {
+        this.fetchComments();
+      } else {
+        this.setState({ comments: [], error: null, loading: false });
+      }
+    }
   }
 
   componentWillUnmount() {

@@ -1,9 +1,11 @@
 import { Component } from "react";
-import { Container, Row } from "react-bootstrap";
+import { Container, Row, Col } from "react-bootstrap";
 import booksData from "../data/fantasy.json";
 import MyCard from "./Card";
 import MyForm from "./Form";
 import MyButtons from "./Buttons";
+import MyAddForm from "./AddForm";
+import MyCommentsList from "./CommentsList";
 
 class MyBooks extends Component {
   state = {
@@ -11,6 +13,8 @@ class MyBooks extends Component {
     sortBy: "title",
     search: "",
     maxPrice: "",
+    selected: null,
+    reloadKey: 0,
   };
 
   searchChange = (e) => {
@@ -44,7 +48,19 @@ class MyBooks extends Component {
     });
   };
 
+  selectedBook = (book) => {
+    this.setState({ selected: book });
+  };
+
+  reloadComments = () => {
+    this.setState((statoPrecedente) => ({
+      reloadKey: statoPrecedente.reloadKey + 1,
+    }));
+  };
+
   render() {
+    const { selected, reloadKey } = this.state;
+
     const filteredBooks = this.state.books.filter((book) => {
       return (
         book.title.toLowerCase().includes(this.state.search.toLowerCase()) &&
@@ -52,6 +68,28 @@ class MyBooks extends Component {
           book.price <= Number(this.state.maxPrice))
       );
     });
+
+    let contenutoRecensioni;
+
+    if (selected) {
+      contenutoRecensioni = (
+        <>
+          <p className="fw-bold text-dark mb-3">{selected.title}</p>
+          <MyAddForm
+            asin={selected.asin}
+            onCommentAdded={this.reloadComments}
+          />
+          <hr />
+          <MyCommentsList asin={selected.asin} reloadKey={reloadKey} />
+        </>
+      );
+    } else {
+      contenutoRecensioni = (
+        <p className="m-0 text-muted fst-italic">
+          Seleziona un libro per leggere o scrivere recensioni.
+        </p>
+      );
+    }
 
     return (
       <>
@@ -75,9 +113,27 @@ class MyBooks extends Component {
               </p>
             </Row>
             <Row>
-              {filteredBooks.map((book) => (
-                <MyCard key={book.asin} card={book} />
-              ))}
+              <Col xs={12} md={8}>
+                <Row>
+                  {filteredBooks.map((book) => (
+                    <MyCard
+                      key={book.asin}
+                      card={book}
+                      isSelected={this.state.selected?.asin === book.asin}
+                      onSelectedBook={() => this.selectedBook(book)}
+                    />
+                  ))}
+                </Row>
+              </Col>
+              <Col xs={12} md={4} className="mb-4">
+                <div
+                  className="border rounded p-3 bg-light"
+                  style={{ minWidth: "max-content" }}
+                >
+                  <h5 className="text-dark mb-3">Recensioni</h5>
+                  {contenutoRecensioni}
+                </div>
+              </Col>
             </Row>
           </Container>
         </main>
