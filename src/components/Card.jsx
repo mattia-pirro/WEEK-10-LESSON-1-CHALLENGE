@@ -20,7 +20,7 @@ const MyCard = ({ card, isSelected, onSelectedBook }) => {
           className="rounded-bottom-0"
           style={{ height: "400px", objectFit: "cover" }}
         />
-        <CardBody>
+        <CardBody className="bg-light">
           <Card.Text className="m-0">{card.title}</Card.Text>
           <Card.Text className="mt-2">
             {card.price.toFixed(2).replace(".", ",")} €
