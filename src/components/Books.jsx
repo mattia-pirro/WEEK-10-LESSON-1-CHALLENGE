@@ -128,7 +128,7 @@ class MyBooks extends Component {
               <Col xs={12} md={4} className="mb-4">
                 <div
                   className="border rounded p-3 bg-light"
-                  style={{ minWidth: "max-content" }}
+                  style={{ minWidth: "360px", maxWidth: "480px" }}
                 >
                   <h5 className="text-dark mb-3">Recensioni</h5>
                   {contenutoRecensioni}
